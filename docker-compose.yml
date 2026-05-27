@@ -1,0 +1,35 @@
+# docker-compose.yml
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: fps_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: efficient_food_processing
+      MYSQL_USER: fps_user
+      MYSQL_PASSWORD: fps_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - fps_mysql_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-psecret"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: fps_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - fps_redis_data:/data
+
+volumes:
+  fps_mysql_data:
+  fps_redis_data:
